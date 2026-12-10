@@ -68,6 +68,20 @@ tbody tr.clk{cursor:pointer} tbody tr.clk:hover{background:#f0f6fc}
 .bar .tr{flex:1;background:#eef1f5;border-radius:4px;height:18px;display:flex;overflow:hidden}
 .bar .tr i{display:block;height:100%}
 .bar .vl{width:120px;text-align:right;font-size:12.5px;flex:none;white-space:nowrap}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 14px}
+@media(max-width:800px){.stg{grid-template-columns:1fr}}
+.stc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:linear-gradient(180deg,#fff,#f7fafc);box-shadow:0 1px 3px rgba(16,24,40,.06);border-top:4px solid var(--k)}
+.stc .nm{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.stc .nm em{font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--k);border-radius:10px;padding:1px 8px}
+.stc .big{font-size:34px;font-weight:800;line-height:1.1;margin:8px 0 0;color:var(--lanjut)}
+.stc .big small{font-size:13px;font-weight:500;color:#5b6675;margin-left:6px}
+.stc .pb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#eef1f5;margin:10px 0 8px}
+.stc .pb i{display:block;height:100%}
+.stc .ft{display:flex;justify-content:space-between;font-size:12.5px;color:#3b4654}
+.stc .ft b{font-weight:700}
+.stc .ft .a b{color:var(--lanjut)} .stc .ft .b b{color:var(--henti)}
+.stm{font-size:12px;color:#5b6675;margin:4px 0 2px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stm+.bar .tr{height:12px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0}
 .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -406,12 +420,23 @@ function renderRingkas(){
     }).join('');
 
   // status
-  const rows = STATUS.slice(0,6).map(s=>{
-    const t=PT.filter(p=>p.status===s).length, x=PX.filter(p=>p.status===s).length;
+  const KEY = {'Pra Pelaksanaan':'#2563a8','Dalam Pelaksanaan':'#0f8b8d','Pasca Pelaksanaan':'#7a5bb5'};
+  const cnt = s=>({t:PT.filter(p=>p.status===s).length, x:PX.filter(p=>p.status===s).length});
+  const jum = PT.length+PX.length;
+  const cards = ['Pra Pelaksanaan','Dalam Pelaksanaan','Pasca Pelaksanaan'].map((s,i)=>{
+    const {t,x}=cnt(s), n=t+x, pt=n?t/n:0;
+    return `<div class="stc" style="--k:${KEY[s]}"><div class="nm"><span>${esc(s)}</span><em>${pct(n/jum)} daripada projek</em></div>`+
+      `<div class="big">${pct(pt)}<small>diteruskan ke RP2</small></div>`+
+      `<div class="pb"><i style="width:${pt*100}%;background:var(--lanjut)" title="Diteruskan"></i><i style="width:${(1-pt)*100}%;background:var(--henti)" title="Tidak diteruskan"></i></div>`+
+      `<div class="ft"><span class="a"><b>${t}</b> diteruskan</span><span class="b"><b>${x}</b> tidak</span><span>Jumlah <b>${n}</b></span></div></div>`;
+  }).join('');
+  const lain = STATUS.slice(3,6).map(s=>{
+    const {t,x}=cnt(s);
     return {label:s, segs:[{v:t,c:'var(--lanjut)',t:'Diteruskan'},{v:x,c:'var(--henti)',t:'Tidak diteruskan'}], text:`${t} diteruskan · ${x} tidak`};
   });
-  const sm = Math.max(...rows.map(r=>r.segs[0].v+r.segs[1].v));
-  $('#statusChart').innerHTML = legend([['Diteruskan ke RP2','#0f8b8d'],['Tidak diteruskan','#d9731a']]) + hbars(rows, sm);
+  const lm = Math.max(...lain.map(r=>r.segs[0].v+r.segs[1].v));
+  $('#statusChart').innerHTML = legend([['Diteruskan ke RP2','#0f8b8d'],['Tidak diteruskan','#d9731a']]) +
+    `<div class="stg">${cards}</div><div class="stm">Status lain</div>` + hbars(lain, lm);
 
   // negeri
   const negs = [...new Set(ALL.map(p=>p.negeri))].sort((a,b)=>a==='Pelbagai Negeri'?1:b==='Pelbagai Negeri'?-1:a.localeCompare(b));
